@@ -67,7 +67,7 @@ for (const [n, l] of combos) {
   await p2.goto(`${BASE}?n=56&l=18&tab=build`)
   await p2.evaluate(() => { const k = 'chitarra:v1'; const o = JSON.parse(localStorage.getItem(k) || '{"state":{},"version":2}'); o.state.progress = { step: 18, done: [], pair: 0 }; localStorage.setItem(k, JSON.stringify(o)) })
   await p2.reload(); await p2.waitForSelector('canvas'); await p2.waitForTimeout(2500)
-  for (let i = 0; i < 2; i++) { await p2.getByRole('button', { name: 'Next →' }).click(); await p2.waitForTimeout(3500) } // step 19 then 20
+  for (let i = 0; i < 2; i++) { await p2.locator('.navbar').getByRole('button', { name: 'Next', exact: true }).click(); await p2.waitForTimeout(3500) } // step 19 then 20
   const state = await p2.evaluate(() => { const r = []; window.__scene?.traverse((o) => { if (o.isLineSegments2 && o.visible) r.push([o.geometry.attributes.instanceStart.count, o.geometry._maxInstanceCount ?? Infinity]) }); return r })
   const wireOk = state.length > 0 && state.every(([n, max]) => max >= n)
   console.log(wireOk ? 'ok   the wire draws in full when built up step by step' : 'FAIL wire is cut short: ' + JSON.stringify(state))
