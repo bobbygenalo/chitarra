@@ -87,7 +87,7 @@ export const DEFAULT_CONFIG = {
   /** Gap under each side: the frame rests on the two ends, so cut pasta passes under the sides. */
   sideLift: 0.5,
   /** Profile of the top of the two end boards (see geometry/profile.ts). */
-  endProfile: 'round' as EndProfileId,
+  endProfile: 'point-both-ends' as EndProfileId,
   /** Radius of the roundover, or leg of each 45º slice, in inches. */
   edgeSize: 0.25,
   tension: ASSUMED.targetTension.value as number,

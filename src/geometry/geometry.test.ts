@@ -10,11 +10,13 @@ import { pinGeometry } from '../scene/pinGeometry'
 import { cutPlan } from './cuts'
 import { fracInches, parseLength } from './units'
 import { DURABILITY_WEIGHTS, durability } from './durability'
-import { APEX_FLAT, END_PROFILES, RAMP_DROP, type EndProfileId, apexAngle, groovePath, insidePolygon, outsideDrop, outsidePath, profilePolygon } from './profile'
+import { APEX_FLAT, DEFAULT_END_PROFILE, END_PROFILES, endProfile, RAMP_DROP, type EndProfileId, apexAngle, groovePath, insidePolygon, outsideDrop, outsidePath, profilePolygon } from './profile'
 import { woodEndGeometry } from '../scene/wood'
 import { STEPS, activeSteps, isSkipped, neighbourStep, sceneForStep } from '../data/steps'
+import { sanitizeConfig, useApp, useView } from '../state/store'
 
-const cfg = (strings: number, sideLength: number, tension = 8) => ({ strings, sideLength, tension })
+// the requirements' tables and fixtures describe the original design with a bridge rod, so they pin the rounded profile
+const cfg = (strings: number, sideLength: number, tension = 8) => ({ strings, sideLength, tension, endProfile: 'round' as const })
 const close = (a: number, b: number, tol = 1e-3) => expect(Math.abs(a - b)).toBeLessThan(tol)
 
 describe('derived values at the defaults (doc: Derived values)', () => {
@@ -106,7 +108,7 @@ describe('model', () => {
 })
 
 describe('materials', () => {
-  const full: Config = { ...DEFAULT_CONFIG, strings: 56, sideLength: 18 }
+  const full: Config = { ...DEFAULT_CONFIG, strings: 56, sideLength: 18, endProfile: 'round' }
   const need = (id: string, c = full) => MATERIALS.find((m) => m.id === id)!.qty(c)
   it('one 56-string prototype', () => {
     expect(need('pins')).toBe(56); expect(need('wire')).toBe(140); expect(need('rod')).toBe(19); expect(need('screws')).toBe(12); expect(need('board')).toBe(1)
@@ -448,6 +450,22 @@ describe('zither pin (from the builder\'s photos)', () => {
   it('the eye in the model sits at the seat height, on every string', () => {
     const m = buildModel(cfg(56, 18))
     for (const pin of m.pins) close(Math.abs(pin.eye[0] - pin.base[0]), pinSeat().eye, 1e-9)
+  })
+})
+
+describe('what the app opens with', () => {
+  it('opens on the pointed ridge with hipped ends, on the Model tab', () => {
+    expect(DEFAULT_CONFIG.endProfile).toBe('point-both-ends')
+    expect(DEFAULT_END_PROFILE).toBe(DEFAULT_CONFIG.endProfile)
+    expect(endProfile(DEFAULT_CONFIG.endProfile).label).toBe('Point, ridge + hip')
+    expect(useApp.getState().tab).toBe('model')
+    expect(useView.getState().cam.name).toBe('three-quarter')
+    expect(useView.getState().orbit).toBe(true) // the 3/4 view starts its slow orbit
+  })
+  it('a model built from the defaults has no rod and the ridge profile', () => {
+    const m = buildModel(DEFAULT_CONFIG)
+    expect(m.hasRod).toBe(false); expect(m.front.profile).toBe('point-both-ends')
+    expect(sanitizeConfig({ endProfile: 'nonsense' as never }).endProfile).toBe('point-both-ends') // bad saved values fall back to it
   })
 })
 

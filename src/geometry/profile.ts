@@ -35,7 +35,8 @@ export const END_PROFILES: EndProfile[] = [
   { id: 'point-both-ends', label: 'Point, ridge + hip', shape: 'ridge', ends: true, rod: false, blurb: 'The 45º ridge, plus a 45º slope on each short top edge above the frame sides (a hipped roof).' },
 ]
 
-export const DEFAULT_END_PROFILE: EndProfileId = 'round'
+/** What the app opens with: the pointed ridge with hipped ends. */
+export const DEFAULT_END_PROFILE: EndProfileId = 'point-both-ends'
 
 export const endProfile = (id: EndProfileId): EndProfile => END_PROFILES.find((p) => p.id === id) ?? END_PROFILES[0]
 

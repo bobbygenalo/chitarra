@@ -49,7 +49,7 @@ export function ModelView() {
   const wrap = useRef<HTMLDivElement>(null)
   const { w, h } = useElementSize(wrap)
   const target = { ...SCENE_BUILT, strings: d.wires }
-  const toggle = (k: 'showStrings' | 'showPins' | 'showRods' | 'showScrews' | 'seeThrough' | 'dimensions' | 'trueScale', label: string) => (
+  const toggle = (k: 'showStrings' | 'showPins' | 'showRods' | 'showScrews' | 'seeThrough' | 'dimensions' | 'trueScale' | 'orbit', label: string) => (
     <button className="toggle" aria-pressed={v[k]} onClick={() => v.set({ [k]: !v[k] })}><span className="box" aria-hidden>{v[k] ? '✓' : ''}</span>{label}</button>
   )
   const refit = () => v.gotoCamera(v.cam.name)
@@ -61,7 +61,7 @@ export function ModelView() {
           units={units} reduced={reduced} cutStage={0} showRefEdge={false} camName={v.cam.name} camNonce={v.cam.nonce} aspect={w / h}
         />
         <div className="overlay-top" role="group" aria-label="Camera views">
-          {MODEL_PRESETS.map((p) => <button key={p.name} className="preset" aria-pressed={v.cam.name === p.name} onClick={() => v.gotoCamera(p.name as CameraName)}>{p.label}</button>)}
+          {MODEL_PRESETS.map((p) => <button key={p.name} className="preset" aria-pressed={v.cam.name === p.name} onClick={() => { v.gotoCamera(p.name as CameraName); v.set({ orbit: p.name === 'three-quarter' }) }}>{p.label}</button>)}
         </div>
         <div className="hint">1 finger orbit · pinch zoom · 2 fingers pan · double-tap reset</div>
       </div>
@@ -74,7 +74,7 @@ export function ModelView() {
           </div>
           <div className="toggles" role="group" aria-label="Show and hide">
             {toggle('showStrings', 'Strings')}{toggle('showPins', 'Pins')}{model.hasRod && toggle('showRods', 'Rods')}{toggle('showScrews', 'Screws')}
-            {toggle('seeThrough', 'See-through')}{toggle('dimensions', 'Dimensions')}{toggle('trueScale', 'True-scale')}
+            {toggle('orbit', 'Slow orbit')}{toggle('seeThrough', 'See-through')}{toggle('dimensions', 'Dimensions')}{toggle('trueScale', 'True-scale')}
           </div>
           <div className="parts-row" role="group" aria-label="Select a part">
             {PART_CHIPS.filter((c) => model.hasRod || !c.id.startsWith('rod')).map((c) => <button key={c.id} className="chip" aria-pressed={v.selected === c.id} style={v.selected === c.id ? { background: 'var(--accent)', color: '#fff' } : undefined} onClick={() => v.set({ selected: v.selected === c.id ? null : c.id })}>{c.label}</button>)}

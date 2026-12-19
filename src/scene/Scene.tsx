@@ -735,6 +735,8 @@ function CameraRig({ mode, model, camName, nonce, reduced, aspect }: { mode: str
   useFrame((_, dt) => {
     if ((window as unknown as { __debugCam?: boolean }).__debugCam) (window as unknown as { __cam?: unknown }).__cam = { pos: camera.position.toArray(), target: controls.current?.target.toArray(), goal: goal.current && { pos: goal.current.pos.toArray(), target: goal.current.target.toArray() }, aspect }
     const g = goal.current, c = controls.current
+    // the slow orbit only runs once a camera move has finished, or the two would fight and the camera never arrives
+    if (c) c.autoRotate = mode === 'model' && useView.getState().orbit && !reduced && !g
     if (!g || !c) return
     const k = 1 - Math.exp(-6 * Math.min(dt, 0.05))
     camera.position.lerp(g.pos, k)
@@ -747,8 +749,9 @@ function CameraRig({ mode, model, camName, nonce, reduced, aspect }: { mode: str
     <OrbitControls
       ref={controls} makeDefault enableDamping dampingFactor={0.12} rotateSpeed={0.7} zoomSpeed={0.9} panSpeed={0.9}
       minDistance={3} maxDistance={140} maxPolarAngle={Math.PI / 2 - 0.02}
+      autoRotateSpeed={0.9}
       touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }} mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
-      onStart={() => { goal.current = null }}
+      onStart={() => { goal.current = null; if (mode === 'model') useView.getState().set({ orbit: false }) }} // touching the model takes over from the show
     />
   )
 }

@@ -7,7 +7,7 @@ import { END_PROFILES } from '../geometry/profile'
 
 export type Tab = 'materials' | 'model' | 'build'
 export interface Progress { step: number; done: number[]; pair: number }
-const SCHEMA_VERSION = 2
+const SCHEMA_VERSION = 3
 
 interface Persisted {
   cfg: Config
@@ -82,7 +82,7 @@ export const useApp = create<AppState>()(
       cfg: DEFAULT_CONFIG,
       onHand: {},
       progress: emptyProgress(),
-      tab: 'materials',
+      tab: 'model', // the app opens on the Model; a ?tab= in the URL overrides it
       reducedMotion: null,
       dims: DEFAULT_DIMS,
       setDim: (key, on) => set((s) => ({ dims: { ...s.dims, [key]: on } })),
@@ -104,7 +104,7 @@ export const useApp = create<AppState>()(
       name: 'chitarra:v1',
       version: SCHEMA_VERSION,
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ cfg: s.cfg, onHand: s.onHand, progress: s.progress, tab: s.tab, reducedMotion: s.reducedMotion, dims: s.dims }),
+      partialize: (s) => ({ cfg: s.cfg, onHand: s.onHand, progress: s.progress, reducedMotion: s.reducedMotion, dims: s.dims }),
       migrate: (persisted, version) => {
         const p = persisted as Record<string, unknown>
         if (version < 2) { // v1 kept progress for two builds; keep build 1's
@@ -112,6 +112,10 @@ export const useApp = create<AppState>()(
           p.progress = old?.['1'] ?? emptyProgress()
           delete p.activeBuild
           if (p.cfg) delete (p.cfg as Record<string, unknown>).builds
+        }
+        if (version < 3) { // v3 changed the opening profile: start everyone on the new default once
+          if (p.cfg) delete (p.cfg as Record<string, unknown>).endProfile
+          delete p.tab
         }
         return p as unknown as AppState
       },
@@ -122,7 +126,7 @@ export const useApp = create<AppState>()(
         return {
           ...current, ...p,
           cfg: sanitizeConfig({ ...current.cfg, ...p.cfg, ...urlCfg }), // the URL wins over saved state
-          tab: urlTab ?? p.tab ?? current.tab,
+          tab: urlTab ?? current.tab,
           progress: { ...emptyProgress(), ...p.progress },
           dims: { ...DEFAULT_DIMS, ...p.dims },
         }
@@ -155,13 +159,15 @@ export interface ViewState {
   seeThrough: boolean
   dimensions: boolean
   trueScale: boolean
+  /** slow auto-orbit in the 3/4 view; it stops as soon as the viewer touches the model */
+  orbit: boolean
   cam: { name: CameraName; nonce: number }
   set: (p: Partial<ViewState>) => void
   gotoCamera: (name: CameraName) => void
 }
 export const useView = create<ViewState>((set) => ({
   explode: 0, staged: false, selected: null, focusItem: null, showStrings: true, showPins: true, showRods: true, showScrews: true,
-  seeThrough: false, dimensions: false, trueScale: false, cam: { name: 'three-quarter', nonce: 0 },
+  seeThrough: false, dimensions: false, trueScale: false, orbit: true, cam: { name: 'three-quarter', nonce: 0 },
   set: (p) => set(p),
   gotoCamera: (name) => set((s) => ({ cam: { name, nonce: s.cam.nonce + 1 } })),
 }))
