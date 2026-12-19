@@ -72,6 +72,8 @@ export function BuildView() {
   const skipped = isSkipped(step, cfg)
   const prevId = neighbourStep(step.id, -1, cfg)
   const nextId = neighbourStep(step.id, 1, cfg)
+  const firstId = active[0].id
+  const lastId = active[active.length - 1].id
   const title = stepTitle(step, ctx)
   const text = step.text(ctx)
   const mats = step.materials.map((id) => MATERIALS.find((m) => m.id === id)).filter((m) => m && !m.hidden?.(cfg))
@@ -159,9 +161,13 @@ export function BuildView() {
         </aside>
       </div>
       <nav className="navbar" aria-label="Step navigation">
-        <button className="btn" onClick={() => prevId && go(prevId)} disabled={prevId === null}>← Previous</button>
-        <button className="btn" onClick={() => setListOpen(true)}>All steps</button>
-        <button className="btn primary" onClick={() => nextId && go(nextId)} disabled={nextId === null}>Next →</button>
+        <button className="btn menu" aria-label="All steps" onClick={() => setListOpen(true)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+        <button className="btn" onClick={() => go(firstId)} disabled={step.id === firstId}>First</button>
+        <button className="btn" onClick={() => prevId && go(prevId)} disabled={prevId === null}>Previous</button>
+        <button className="btn primary" onClick={() => nextId && go(nextId)} disabled={nextId === null}>Next</button>
+        <button className="btn" onClick={() => go(lastId)} disabled={step.id === lastId}>Last</button>
       </nav>
       {dimOpen && (
         <Sheet title="Dimensions on the model" onClose={() => setDimOpen(false)}>

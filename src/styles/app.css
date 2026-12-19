@@ -163,7 +163,7 @@ main.view { min-height: 0; overflow: hidden; display: flex; flex-direction: colu
 .tuning { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .tuning .stat { min-width: 0; }
 
-.navbar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; padding: 10px 14px; background: var(--surface); border-top: 2px solid var(--line); }
+.navbar { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 10px; padding: 10px 14px; background: var(--surface); border-top: 2px solid var(--line); }
 .navbar .btn { min-height: 58px; font-size: var(--text); }
 .donebtn[aria-pressed='true'] { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
 
@@ -310,3 +310,8 @@ small { font-size: inherit; }
 .pinviewer { display: grid; gap: 6px; }
 .pinviewer canvas { display: block; border-radius: var(--radius-sm); }
 .pinviewer > div { height: 170px; }
+
+/* build navigation: a menu icon (all steps), then First, Previous, Next, Last */
+.navbar .btn { min-width: 0; padding: 0 8px; white-space: nowrap; } /* no overflow clipping: it would trim the invisible touch extension */
+.navbar .btn.menu { width: 56px; padding: 0; }
+.navbar .btn.menu svg { width: var(--icon); height: var(--icon); }
