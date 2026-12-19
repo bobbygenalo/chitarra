@@ -27,6 +27,10 @@ npm run screenshots  # Playwright: Model screenshots at 28/42/56 strings and 12/
 
 The app opens on the **Model** tab with the **Point, ridge + hip** end profile (no bridge rod), with 16 in. sides, in the 3/4 view, slowly orbiting (about 90 seconds a lap). The orbit stops as soon as someone touches the model, and the *Slow orbit* toggle or the 3/4 button starts it again. It is off with reduced motion. A `?tab=` or `?p=` in the URL overrides the opening tab and profile, and the app does not remember the last tab between visits, though it still remembers your configuration, counts and step progress.
 
+## Keyboard
+
+On the Build view the left and right arrow keys go to the previous and next step (skipping steps a configuration does not need). They are ignored while a text field or slider has focus, with a modifier held, or while a sheet is open.
+
 ## Where things live
 
 | Path | What |

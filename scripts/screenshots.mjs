@@ -75,6 +75,32 @@ for (const [n, l] of combos) {
   await anim.close()
 }
 
+// keyboard: left and right arrows step through the build, but not while a slider has focus or a sheet is open
+{
+  const kc = await browser.newContext({ viewport: { width: 1180, height: 820 }, reducedMotion: 'reduce' })
+  const kp = await kc.newPage()
+  const stepNo = async () => Number((await kp.locator('.progressbar .top span').first().innerText()).match(/Step (\d+)/)[1])
+  await kp.goto(`${BASE}?n=56&l=18&p=round&tab=build`)
+  await kp.evaluate(() => { const k = 'chitarra:v1'; const o = JSON.parse(localStorage.getItem(k) || '{"state":{},"version":4}'); o.state.progress = { step: 1, done: [], pair: 0 }; localStorage.setItem(k, JSON.stringify(o)) })
+  await kp.reload(); await kp.waitForSelector('canvas'); await kp.waitForTimeout(1200)
+  const log = []
+  await kp.keyboard.press('ArrowLeft'); log.push(['left on step 1 stays', (await stepNo()) === 1])
+  await kp.keyboard.press('ArrowRight'); await kp.keyboard.press('ArrowRight'); log.push(['right, right -> 3', (await stepNo()) === 3])
+  await kp.keyboard.press('ArrowLeft'); log.push(['left -> 2', (await stepNo()) === 2])
+  await kp.locator('.cfg input[type=range]').focus(); await kp.keyboard.press('ArrowRight'); log.push(['arrow on a slider leaves the step alone', (await stepNo()) === 2])
+  await kp.locator('body').click({ position: { x: 5, y: 400 } })
+  await kp.locator('.navbar').getByRole('button', { name: 'All steps', exact: true }).click(); await kp.keyboard.press('ArrowRight'); log.push(['arrow with a sheet open leaves the step alone', (await stepNo()) === 2])
+  await kp.getByRole('button', { name: 'Close' }).click()
+  await kp.keyboard.press('Shift+ArrowRight'); log.push(['shift+arrow ignored', (await stepNo()) === 2])
+  await kp.locator('.navbar').getByRole('button', { name: 'Last', exact: true }).click(); await kp.keyboard.press('ArrowRight'); log.push(['right on the last step stays', (await stepNo()) === 24])
+  await kp.goto(`${BASE}?n=56&l=18&p=point-both&tab=build`)
+  await kp.evaluate(() => { const k = 'chitarra:v1'; const o = JSON.parse(localStorage.getItem(k)); o.state.progress = { step: 15, done: [], pair: 0 }; localStorage.setItem(k, JSON.stringify(o)) })
+  await kp.reload(); await kp.waitForSelector('canvas'); await kp.waitForTimeout(1200)
+  await kp.keyboard.press('ArrowRight'); log.push(['rodless profile: right from 15 skips the rod step', (await stepNo()) === 17])
+  for (const [name, ok] of log) { console.log(ok ? 'ok   keyboard:' : 'FAIL keyboard:', name); if (!ok) failed++ }
+  await kc.close()
+}
+
 // offline: after one online load the app opens and works with the network off
 await page.goto(`${BASE}?tab=materials`)
 await page.evaluate(() => navigator.serviceWorker.ready)
