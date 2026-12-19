@@ -1,0 +1,41 @@
+/* Design tokens. Restyle the app by editing this file only; components use these variables. */
+:root {
+  --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --surface-2: #ebe6da;
+  --ink: #17140f;
+  --ink-2: #4d463a;
+  --line: #cfc7b6;
+  --line-strong: #8d8470;
+
+  --accent: #1f3a4d;
+  --accent-ink: #ffffff;
+  --accent-soft: #d8e4ec;
+  --focus: #0b5cad;
+
+  --ok: #14632b;
+  --ok-bg: #dcf0e1;
+  --warn: #8a4b00;
+  --warn-bg: #ffe9c4;
+  --bad: #a1210f;
+  --bad-bg: #fbd9d2;
+  --unknown: #4d463a;
+  --unknown-bg: #e8e3d6;
+  --caution-bg: #fff1c9;
+  --caution-line: #b45f06;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tap: 40px; /* no button is taller than this */
+  --icon: 24px; /* every icon */
+  --gap: 8px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 4px 14px rgb(0 0 0 / 0.08);
+
+  /* The only three type sizes in the app. */
+  --text-xl: 24px; /* step titles, big counters */
+  --text: 16px; /* everything else */
+  --text-xs: 12px; /* micro labels */
+}
