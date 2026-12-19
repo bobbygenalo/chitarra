@@ -289,6 +289,9 @@ small { font-size: inherit; }
 .tuning .stat { display: block; padding: 4px 8px; }
 .tuning .stat b, .tuning .stat span { display: block; }
 
+/* the side panel scrolls as a whole; its content must keep its natural height, or scrolling rows (the part chips) get squashed flat */
+.side .body { flex: 0 0 auto; min-height: auto; }
+.parts-row { flex: none; min-height: 44px; overflow-y: hidden; }
 .profilepicker { display: grid; gap: 8px; }
 .profile-list { display: grid; gap: 6px; }
 .profile-list .toggle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -749,7 +749,7 @@ function CameraRig({ mode, model, camName, nonce, reduced, aspect }: { mode: str
     <OrbitControls
       ref={controls} makeDefault enableDamping dampingFactor={0.12} rotateSpeed={0.7} zoomSpeed={0.9} panSpeed={0.9}
       minDistance={3} maxDistance={140} maxPolarAngle={Math.PI / 2 - 0.02}
-      autoRotateSpeed={0.9}
+      autoRotateSpeed={0.675} // 25% slower again: about 90 seconds a lap
       touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }} mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
       onStart={() => { goal.current = null; if (mode === 'model') useView.getState().set({ orbit: false }) }} // touching the model takes over from the show
     />

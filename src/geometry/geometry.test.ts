@@ -461,6 +461,7 @@ describe('what the app opens with', () => {
     expect(useApp.getState().tab).toBe('model')
     expect(useView.getState().cam.name).toBe('three-quarter')
     expect(useView.getState().orbit).toBe(true) // the 3/4 view starts its slow orbit
+    expect(DEFAULT_CONFIG.sideLength).toBe(16) // and 16 in. sides
   })
   it('a model built from the defaults has no rod and the ridge profile', () => {
     const m = buildModel(DEFAULT_CONFIG)

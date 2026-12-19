@@ -81,7 +81,7 @@ export const FINISH = { coats: '2 to 3', hoursBetweenCoats: 6, cureHours: 72 } a
 /** Default configuration. */
 export const DEFAULT_CONFIG = {
   strings: 56 as 28 | 42 | 56,
-  sideLength: 18,
+  sideLength: 16,
   /** Height of the two sides. Lower sides let you slide the frame off cut pasta; configurable in Settings. */
   sideHeight: 2.0,
   /** Gap under each side: the frame rests on the two ends, so cut pasta passes under the sides. */

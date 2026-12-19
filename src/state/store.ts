@@ -7,7 +7,7 @@ import { END_PROFILES } from '../geometry/profile'
 
 export type Tab = 'materials' | 'model' | 'build'
 export interface Progress { step: number; done: number[]; pair: number }
-const SCHEMA_VERSION = 3
+const SCHEMA_VERSION = 4
 
 interface Persisted {
   cfg: Config
@@ -113,6 +113,7 @@ export const useApp = create<AppState>()(
           delete p.activeBuild
           if (p.cfg) delete (p.cfg as Record<string, unknown>).builds
         }
+        if (version < 4 && (p.cfg as Record<string, unknown> | undefined)?.sideLength === 18) delete (p.cfg as Record<string, unknown>).sideLength // 18 was the old default; 16 is the new one
         if (version < 3) { // v3 changed the opening profile: start everyone on the new default once
           if (p.cfg) delete (p.cfg as Record<string, unknown>).endProfile
           delete p.tab
